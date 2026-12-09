@@ -40,9 +40,10 @@ function Find-CompatiblePython {
 
 try {
     $sourceScript = Join-Path $PSScriptRoot 'mouse_interaction_automator.py'
+    $sourceCore = Join-Path $PSScriptRoot 'automation_core.py'
     $requirements = Join-Path $PSScriptRoot 'requirements.txt'
     $sourceIcon = Join-Path $PSScriptRoot 'app.ico'
-    if (!(Test-Path -LiteralPath $sourceScript) -or !(Test-Path -LiteralPath $requirements) -or !(Test-Path -LiteralPath $sourceIcon)) {
+    if (!(Test-Path -LiteralPath $sourceScript) -or !(Test-Path -LiteralPath $sourceCore) -or !(Test-Path -LiteralPath $requirements) -or !(Test-Path -LiteralPath $sourceIcon)) {
         throw 'Missing installer files. Extract the entire ZIP before running Install.cmd.'
     }
 
@@ -87,8 +88,10 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Could not install application dependencies. Check your internet connection.' }
 
     $installedScript = Join-Path $appDir 'mouse_interaction_automator.py'
+    $installedCore = Join-Path $appDir 'automation_core.py'
     $installedIcon = Join-Path $appDir 'app.ico'
     Copy-Item -LiteralPath $sourceScript -Destination $installedScript -Force
+    Copy-Item -LiteralPath $sourceCore -Destination $installedCore -Force
     Copy-Item -LiteralPath $sourceIcon -Destination $installedIcon -Force
 
     if (!(Test-Path -LiteralPath $venvPythonw)) { throw 'pythonw.exe was not found in the app environment.' }

@@ -1,48 +1,58 @@
 # Mouse Interaction Automator
 
-A Python desktop application for configurable mouse clicks and scrolling within a user-selected area of the screen. The application includes a graphical interface, adjustable random intervals, global keyboard shortcuts, and a Windows installation utility.
+A Python desktop application for configurable random scrolling and single mouse clicks within user-selected screen regions. The application provides a Tkinter interface, global keyboard shortcuts, an optional automatic stop timer, saved settings, and a Windows installer.
+
+## What's new in v1.2.0
+
+- Define **multiple click regions**, using separate Add, Edit, and Remove controls.
+- Define optional **click exclusion zones**, which block clicks but still allow scrolling. Each cycle still clicks once at a valid position; excluded positions never consume or cancel a click.
+- Random points are sampled uniformly across the combined regions; overlapping regions count only once, and larger regions receive proportionally more clicks.
+- When adding or editing a region, existing click areas have **blue outlines** and exclusion zones have **red outlines**.
+- Add an optional **automatic stop timer** with hours and minutes, and a live `HH:MM:SS` countdown. The timer counts only while automation is running, pauses with the application, and stops the current cycle as soon as the limit is reached.
+- Automatically save and restore regions, timing ranges, and timer configuration across launches.
+- Change the default **wait after click** to **10–180 seconds**. The separate **wait after scroll** remains **0.8–1.8 seconds** by default.
+- Set **Wait after scroll** minimum and maximum to **0** to click without an added scroll delay, or use `0` as one end of a randomized delay range. Both scroll amounts can also be **0** to disable scrolling entirely (including the after-scroll wait), while continuing to click normally.
 
 ## Features
 
-- **Screen region selection:** Draw a rectangle to define where mouse interactions can occur.
-- **Randomized scrolling:** Scroll up or down by a random amount within configured limits.
-- **Randomized clicking:** Perform one left click at a random position in the selected region after each scroll.
-- **Configurable timing:** Set minimum and maximum delays after scrolling and clicking.
-- **Graphical interface:** Change settings without modifying the Python source code.
-- **Keyboard shortcuts:** Start, pause, resume, or stop the automation.
-- **Windows installer:** Install dependencies, add desktop and Start Menu shortcuts, and launch the application.
-- **System tray mode:** Minimize the settings window to the Windows notification area while keeping the application accessible through a tray menu.
-- **Tray appearance:** Show an MIA monogram icon with the tooltip `MIA` independently from the desktop shortcut icon.
+- One random scroll, when enabled, followed by exactly one random left click per cycle.
+- Independently randomized scrolling and clicking positions across all click regions.
+- Random scroll direction and amount, with configurable timing intervals.
+- Optional exclusion zones for clicking; scrolling may still occur inside excluded zones.
+- Main-screen region selection, with at least one valid click region required before starting.
+- Input validation that prevents starting if exclusion zones cover every usable click position; partially excluded regions still produce one valid click per cycle.
+- Global hotkeys, an emergency fail-safe, and a graphical settings interface.
+- Standard Windows system tray mode with an `MIA` icon, an Open/Stop/Quit menu, and no popup when the automatic timer expires.
+- Windows installation workflow with app-specific Python dependencies and desktop / Start Menu shortcuts.
 
 ## Technologies
 
 - Python 3.10+
-- Tkinter for the graphical interface
-- PyAutoGUI for mouse control and scrolling
+- Tkinter for the application interface
+- PyAutoGUI for mouse movement, clicking, and scrolling
 - pynput for global keyboard shortcuts
-- pystray for the Windows system tray menu
-- Pillow for drawing the tray icon
+- pystray for the system tray menu
+- Pillow for creating the tray icon
 - PowerShell and Windows batch scripts for installation
 
 ## Installation
 
-### Windows: Installer
+### Windows installer
 
-1. Download the Windows installer ZIP from the repository's **Releases** page, when available.
-2. Extract the ZIP file. Do not run the installer directly from inside the ZIP viewer.
-3. Double-click `Install.cmd`.
-4. Follow any prompts to install Python or required dependencies.
-5. Launch the application using the **MIA** desktop shortcut or **Mouse Interaction Automator** in the Start Menu.
+1. Download the **v1.2.0 Windows installer ZIP** from the GitHub **Releases** page when published.
+2. Extract **all** files into a folder. Do not run `Install.cmd` from inside the ZIP preview.
+3. Double-click `Install.cmd` and follow any prompts.
+4. Launch the application from the **MIA** desktop shortcut or **Mouse Interaction Automator** in the Start Menu.
 
-The installer checks for Python 3.10 or newer with Tkinter. If needed, it uses Windows Package Manager (`winget`) to install Python 3.13 for the current user. It then creates an application-specific virtual environment and installs the Python dependencies.
+The installer checks for Python 3.10+ with Tkinter, using Windows Package Manager (`winget`) to install Python 3.13 if needed. It creates a virtual environment inside the application's directory, installs the dependencies, copies both Python modules, and creates shortcuts. Re-running the installer updates the application without deleting its saved configuration.
 
-**Requirements:** Windows 10 or 11, internet access to install missing dependencies, and `winget` if Python is not already installed. The installer is script-based; it does not produce a standalone `.exe`.
+**Requirements:** Windows 10/11; internet access for missing dependencies; `winget` when Python needs to be installed. This is a script-based installer, not a compiled executable.
 
-### Manual Python Setup
+### Manual Python setup
 
-Install Python 3.10 or newer and make sure Tkinter is available. Clone or download this repository, then run the following commands from the project directory:
+Install Python 3.10+ with Tkinter. Download or clone the source repository, then run the following commands from its root folder.
 
-**Windows (PowerShell):**
+**Windows:**
 
 ```powershell
 py -m pip install -r requirements.txt
@@ -56,50 +66,82 @@ python3 -m pip install -r requirements.txt
 python3 mouse_interaction_automator.py
 ```
 
-On macOS, you may need to enable Accessibility permissions for the application running Python. The Windows installer is not compatible with macOS. The macOS setup has not been verified as part of the Windows testing.
+On macOS, Accessibility permissions may be needed for keyboard and mouse control. macOS and Linux GUI / tray behaviour has not been verified; the bundled installer is Windows-only.
 
 ## Usage
 
-1. Open the application and select a rectangular screen region.
-2. Configure the minimum and maximum scroll amounts.
-3. Configure the minimum and maximum delays after scrolling and clicking.
-4. Start the automation using the application controls or the keyboard shortcut.
-5. The application scrolls, waits, performs **one left click**, waits again, and repeats until paused or stopped.
+1. Under **Click regions**, choose **Add**, draw a rectangle, and repeat as needed. At least one region is required.
+2. Optionally, under **Click exclusion zones**, choose **Add** to draw areas where clicks must not occur. Select a list item to **Edit** or **Remove** it.
+3. Adjust the random scroll amount and separate wait ranges. Set both **Wait after scroll** values to `0` for no additional delay between scrolling and clicking. To disable scrolling entirely, set both scroll amounts to `0` (no scrolling or after-scroll delay).
+4. Optionally check **Enable automatic stop**, then specify hours and minutes greater than zero.
+5. Click **Start** (or use the shortcut). If scrolling is enabled, the application scrolls at a random position and waits. It then clicks exactly once at a valid coordinate outside all exclusion zones, waits, and repeats. With scrolling disabled, it goes directly to the click.
+6. Pause, resume, or stop the process as necessary. Configuration editing is disabled while running or paused and is restored after stopping.
 
-### Keyboard Shortcuts
+Blue rectangles identify click regions and red rectangles identify exclusion zones while drawing a region. Exclusion zones always override clicking, including where regions overlap. Areas covered by multiple click regions do not receive extra weighting. The app samples directly from the remaining allowed coordinates, so a blocked area never uses up a click cycle. If exclusions eliminate all valid click positions, Start is rejected with an error instead of running.
+
+### Shortcuts
 
 | Action | Shortcut |
 | --- | --- |
 | Start / Pause / Resume | `Ctrl + Shift + S` |
 | Stop | `Ctrl + Shift + Q` |
-| Emergency fail-safe | Move the mouse pointer to a screen corner |
+| Emergency PyAutoGUI fail-safe | Move pointer to a corner of the primary display |
 
+### Automatic stop timer
 
-### Run in Background (Windows)
+The timer is **off by default**. When enabled, specify a duration from **1 minute** to **999 hours and 59 minutes** using separate Hours and Minutes fields (minutes must be 0–59). The timer begins with **Start**, pauses with the automation, and resumes with it. The remaining duration appears in `HH:MM:SS` format.
 
-Click **Run in Background (System Tray)** to hide the settings window and remove its taskbar entry. The application continues running with an MIA monogram icon and the tooltip `MIA` in the Windows notification area. Right-click the tray icon to **Open Mouse Interaction Automator**, **Stop automation**, or **Quit Mouse Interaction Automator**. The global shortcuts remain available while backgrounded. The desktop shortcut is named `MIA`, while the Start Menu shortcut retains the full application name. This feature does not hide the running Python process from Windows or monitoring tools.
+When the countdown reaches zero, the app stops the automation without completing any remaining click in the cycle. The settings window stays open if visible. If the app is minimized to the tray, **no notification or popup appears**; reopening the window shows a status message that the timer expired. Starting a new session resets the timer to its configured duration.
 
-## Updating or Uninstalling (Windows)
+### Saved settings
 
-To update an existing installation, run `Install.cmd` again from a newer extracted package. The installer checks dependencies and replaces the application script.
+Timing ranges, click regions, exclusion zones, and the optional timer's checkbox, hours, and minutes are automatically saved. The remaining countdown itself is **not saved**.
 
-To uninstall, close the application and run `Uninstall.cmd` from the extracted installer folder. The uninstaller removes the application's shortcuts and application-specific files but leaves any shared Python installation in place.
+On Windows, settings are stored in:
 
-## Limitations and Notes
+```text
+%LOCALAPPDATA%\RandomScrollClick\config.json
+```
 
-- Screen region selection currently targets the primary display.
-- The application controls the active desktop; moving or resizing windows may change what receives input.
-- The application has been tested on Windows 11. Other operating systems have not been verified.
-- Only use automated input where it is permitted. Some websites and applications may monitor or restrict automated interactions.
+The same app data directory is retained by a normal reinstall/update and removed when the application is uninstalled. On macOS, settings are stored under `~/Library/Application Support/MouseInteractionAutomator/`.
 
-## Project Files
+If the **primary screen's dimensions change**, all saved click regions and exclusion zones must be drawn again. Timing and timer settings are preserved. Only the primary display is currently supported.
+
+### Run in background (Windows)
+
+Click **Run in Background (System Tray)** to hide the settings window from the main taskbar and keep the app accessible through its MIA tray icon. The tray menu can open the main window, stop automation, or quit. Global shortcuts continue working. Running the application in the background does not hide its process from Windows or monitoring tools.
+
+## Updating and uninstalling (Windows)
+
+For an update, close the application, extract the newer installer ZIP, and run `Install.cmd` again. This updates source files and checks the dependencies without clearing saved settings.
+
+To uninstall, close the application and run `Uninstall.cmd`. It removes the installed application files, settings, and application shortcuts, but does not uninstall a separately installed copy of Python.
+
+## Testing
+
+The region-sampling and timer logic have automated unit tests that do not require a graphical desktop:
+
+```powershell
+py -m unittest discover -s tests -v
+```
+
+## Project files
 
 | File | Purpose |
 | --- | --- |
-| `mouse_interaction_automator.py` | Main Python application |
+| `mouse_interaction_automator.py` | Tkinter GUI, region editor, input handling, automation, and tray |
+| `automation_core.py` | Exact allowed-coordinate sampling and pause-aware countdown timer |
 | `requirements.txt` | Python dependencies |
-| `Install.cmd` and `install.ps1` | Windows installer |
-| `Uninstall.cmd` and `uninstall.ps1` | Windows uninstaller |
-| `app.ico` | Desktop shortcut and application window icon; the system tray icon is generated separately |
-| `.gitignore` | Files excluded from version control |
+| `Install.cmd` / `install.ps1` | Windows installer |
+| `Uninstall.cmd` / `uninstall.ps1` | Windows uninstaller |
+| `app.ico` | Desktop shortcut and window icon |
+| `tests/` | Unit tests for geometry and timer logic |
+| `.gitignore` | Version control exclusions |
 
+## Limitations and responsible use
+
+- The interactive region selector supports the **primary display**, not a multi-monitor desktop.
+- Moving or resizing windows can change what is under a selected coordinate, even if the same coordinates are used.
+- The stop timer is checked frequently but cannot interrupt an operating-system mouse call already in progress.
+- Windows GUI installation and system-tray operation should be tested on a Windows machine before publishing this release as stable.
+- Use automated input only in workflows and applications where automation is permitted.
